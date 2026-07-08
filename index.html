@@ -280,7 +280,14 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:28px 20px;text-al
           <button class="copy-btn">복사</button>
           <pre>curl -fsSL https://claude.ai/install.sh | bash</pre>
         </div>
-        <p><b>③ 설치가 끝나면 터미널을 완전히 껐다가 다시 열고,</b> 아래를 입력</p>
+        <p><b>③ 설치가 끝나면 터미널을 완전히 껐다가 다시 열고,</b> 실습 폴더를 만들어 이동합니다</p>
+        <div class="codeblock">
+          <span class="label">TERMINAL</span>
+          <button class="copy-btn">복사</button>
+          <pre>mkdir -p ~/workshop/.claude/agents && cd ~/workshop</pre>
+        </div>
+        <p style="font-size:13.5px;color:var(--ink-soft)">└ <code style="font-family:var(--mono);font-size:12px">.claude/agents</code> 는 앞으로 만들 에이전트들이 사는 집입니다. 미리 지어두는 거예요.</p>
+        <p style="margin-top:10px"><b>④ Claude Code 실행</b></p>
         <div class="codeblock">
           <span class="label">TERMINAL</span>
           <button class="copy-btn">복사</button>
@@ -295,7 +302,14 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:28px 20px;text-al
           <button class="copy-btn">복사</button>
           <pre>irm https://claude.ai/install.ps1 | iex</pre>
         </div>
-        <p><b>③ 설치가 끝나면 PowerShell을 완전히 껐다가 다시 열고,</b> 아래를 입력</p>
+        <p><b>③ 설치가 끝나면 PowerShell을 완전히 껐다가 다시 열고,</b> 실습 폴더를 만들어 이동합니다</p>
+        <div class="codeblock">
+          <span class="label">POWERSHELL</span>
+          <button class="copy-btn">복사</button>
+          <pre>mkdir ~\workshop\.claude\agents -Force; cd ~\workshop</pre>
+        </div>
+        <p style="font-size:13.5px;color:var(--ink-soft)">└ <code style="font-family:var(--mono);font-size:12px">.claude\agents</code> 는 앞으로 만들 에이전트들이 사는 집입니다. 미리 지어두는 거예요.</p>
+        <p style="margin-top:10px"><b>④ Claude Code 실행</b></p>
         <div class="codeblock">
           <span class="label">POWERSHELL</span>
           <button class="copy-btn">복사</button>
@@ -304,7 +318,8 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:28px 20px;text-al
         <div class="tip"><b>⚠ 빨간 글씨 에러가 나면?</b> 당황하지 말고 손을 들어주세요. 그 사이 옆자리 분과 화면을 같이 봐도 됩니다.</div>
       </div>
     </div>
-    <p style="margin-top:6px"><b>④ 처음 실행하면 로그인 안내가 나옵니다</b> — 화면의 주소로 브라우저 로그인 후 돌아오면 끝. 회사 계정이 없는 분은 <b>옆자리 페어와 한 화면으로</b> 진행하세요.</p>
+    <p style="margin-top:6px"><b>⑤ 처음 실행하면 로그인 안내가 나옵니다</b> — 화면의 주소로 브라우저 로그인 후 돌아오면 끝. "이 폴더를 신뢰하나요?" 라고 물으면 <b>Yes</b>를 선택하세요. 회사 계정이 없는 분은 <b>옆자리 페어와 한 화면으로</b> 진행하세요.</p>
+    <div class="tip"><b>💡 미리 알아두기:</b> 실습 중 Claude가 파일을 만들거나 고칠 때마다 <b>"허락할까요?" 하고 물어봅니다.</b> 고장이 아니라 안전장치입니다. 내용을 확인하고 <span class="kbd">Enter</span>(Yes)를 누르면 계속 진행됩니다.</div>
   </div>
 
   <div class="card">
@@ -327,7 +342,7 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:28px 20px;text-al
 <section class="station" id="st1">
   <div class="station-dot">1</div>
   <h2>첫 에이전트 만들기</h2>
-  <span class="goal">🎯 목표: 나만의 에이전트를 만들고 @이름 으로 불러서 일을 시킨다</span><span class="time-chip">~30분</span>
+  <span class="goal">🎯 목표: 나만의 에이전트를 만들고 이름을 불러 일을 시킨다</span><span class="time-chip">~30분</span>
 
   <div class="card">
     <h3><span class="num">1-1</span> 핵심 비밀 하나</h3>
@@ -335,7 +350,7 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:28px 20px;text-al
     <div class="flow">
       <span class="node">한국어로 부탁</span><span class="arrow">→</span>
       <span class="node">.claude/agents/ 에 파일 생성</span><span class="arrow">→</span>
-      <span class="node">@이름 으로 호출</span>
+      <span class="node">이름을 불러서 호출</span>
     </div>
   </div>
 
@@ -362,11 +377,11 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:28px 20px;text-al
 말투는 간결한 개조식으로, 추측은 하지 말고 텍스트에 있는 내용만 정리하도록 해줘.</pre>
         </div>
         <div class="success"><b>✅ 이러면 성공:</b> Claude가 <code style="font-family:var(--mono);font-size:12.5px">.claude/agents/meeting-bot.md</code> 파일을 만들었다고 답합니다.</div>
-        <p><b>STEP B. 에이전트 호출하기</b> — 아래를 통째로 복사해 붙여넣으세요. (@ 뒤 이름이 에이전트 호출 스위치입니다)</p>
+        <p><b>STEP B. 에이전트 호출하기</b> — 아래를 통째로 복사해 붙여넣으세요. (에이전트 이름을 불러주면 Claude가 그 에이전트에게 일을 넘깁니다)</p>
         <div class="codeblock">
           <span class="label prompt-label">PROMPT · 호출 + 샘플 회의록</span>
           <button class="copy-btn">복사</button>
-          <pre>@meeting-bot 아래 회의 내용을 정리해줘.
+          <pre>meeting-bot 에이전트를 사용해서 아래 회의 내용을 정리해줘.
 
 [7/2 신규 서비스 킥오프 회의]
 박팀장: 오늘은 공유 모빌리티 신규 노선 건입니다. 지난번 수요 조사 결과부터 볼까요.
@@ -395,7 +410,7 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:28px 20px;text-al
         <div class="codeblock">
           <span class="label prompt-label">PROMPT · 호출 + 샘플 문구</span>
           <button class="copy-btn">복사</button>
-          <pre>@ux-writer 아래 모빌리티 앱 문구들을 검토해줘.
+          <pre>ux-writer 에이전트를 사용해서 아래 모빌리티 앱 문구들을 검토해줘.
 
 1. (결제 실패 팝업) "오류 코드 402: 트랜잭션이 거절되었습니다."
 2. (차량 호출 버튼) "배차 요청 프로세스 개시"
@@ -420,7 +435,7 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:28px 20px;text-al
         <div class="codeblock">
           <span class="label prompt-label">PROMPT · 호출 + 샘플 코드</span>
           <button class="copy-btn">복사</button>
-          <pre>@code-reviewer 아래 예약 요금 계산 함수를 리뷰해줘.
+          <pre>code-reviewer 에이전트를 사용해서 아래 예약 요금 계산 함수를 리뷰해줘.
 
 function calcFare(distanceKm, minutes, isPeak) {
   var base = 3000;
@@ -448,7 +463,7 @@ function calcFare(distanceKm, minutes, isPeak) {
         <div class="codeblock">
           <span class="label prompt-label">PROMPT · 호출 + 샘플 보고</span>
           <button class="copy-btn">복사</button>
-          <pre>@exec-brief 아래 월간 운영 보고를 요약해줘.
+          <pre>exec-brief 에이전트를 사용해서 아래 월간 운영 보고를 요약해줘.
 
 [6월 공유 모빌리티 운영 보고]
 6월 총 이용 건수는 42,300건으로 전월 대비 12% 증가했다. 신규 가입자는 5,100명이며
@@ -473,11 +488,11 @@ function calcFare(distanceKm, minutes, isPeak) {
     <p style="margin-top:10px">이름·설명·지침이 적힌 <b>마크다운 문서 한 장</b>이 보일 겁니다. 이게 에이전트의 전부입니다.</p>
     <div class="deep-dive">
       <span class="dd-tag">⚡ 빨리 끝난 분들을 위한 심화</span>
-      <p style="font-size:14.5px;margin-top:6px">"에이전트 말투를 더 직설적으로 바꿔줘", "결과 마지막에 이모지 요약 한 줄을 추가하게 해줘" 처럼 <b>성격 개조를 부탁</b>해 보세요. 수정 후 다시 @이름 으로 불러서 달라진 점을 확인해 보세요. <span class="kbd">/agents</span> 를 입력하면 내 에이전트 목록도 볼 수 있습니다.</p>
+      <p style="font-size:14.5px;margin-top:6px">"에이전트 말투를 더 직설적으로 바꿔줘", "결과 마지막에 이모지 요약 한 줄을 추가하게 해줘" 처럼 <b>성격 개조를 부탁</b>해 보세요. 수정 후 다시 불러서 달라진 점을 확인해 보세요. "내 에이전트 목록 보여줘"라고 물으면 지금까지 만든 에이전트를 한눈에 볼 수 있고, 입력창에 <span class="kbd">@</span> 를 치면 <b>@agent-이름</b> 형태로 에이전트를 직접 지정할 수도 있습니다.</p>
     </div>
     <ul class="checklist">
       <li><label><input type="checkbox"><span>에이전트 생성 성공 (파일이 만들어짐)</span></label></li>
-      <li><label><input type="checkbox"><span>@이름 으로 호출해서 결과 받기 성공</span></label></li>
+      <li><label><input type="checkbox"><span>에이전트를 불러서 결과 받기 성공</span></label></li>
     </ul>
   </div>
 </section>
@@ -514,7 +529,7 @@ function calcFare(distanceKm, minutes, isPeak) {
 3. 이름 reviewer: 기획서를 읽고 임원 시점에서 ①가장 약한 논리 ②빠진 숫자나 근거
    ③그래도 투자할 만한 이유 를 날카롭지만 건설적으로 지적하는 검토 전문가.</pre>
     </div>
-    <div class="success"><b>✅ 이러면 성공:</b> <code style="font-family:var(--mono);font-size:12.5px">.claude/agents/</code> 아래에 파일 3개가 생겼다고 답합니다. <span class="kbd">/agents</span> 로 확인해 보세요.</div>
+    <div class="success"><b>✅ 이러면 성공:</b> <code style="font-family:var(--mono);font-size:12.5px">.claude/agents/</code> 아래에 파일 3개가 생겼다고 답합니다. "내 에이전트 목록 보여줘"로 확인해 보세요.</div>
   </div>
 
   <div class="card">
@@ -587,8 +602,12 @@ function calcFare(distanceKm, minutes, isPeak) {
       <div class="faq-body">계정이 없는 분은 오늘은 <b>옆자리 페어와 한 화면으로</b> 진행하는 게 가장 빠릅니다. 번갈아 프롬프트를 입력해 보세요. 계정 발급은 워크샵 후 안내됩니다.</div>
     </details>
     <details>
-      <summary>@이름 을 입력해도 에이전트가 반응하지 않아요</summary>
-      <div class="faq-body">① <code>/agents</code> 를 입력해 에이전트가 목록에 있는지 확인 ② 이름 철자가 정확한지 확인 (예: <code>@meeting-bot</code>) ③ 그래도 안 되면 그냥 이렇게 부탁하세요 — <b>"meeting-bot 에이전트한테 이 회의록 정리시켜줘"</b>. 자연어로 시켜도 동작합니다.</div>
+      <summary>에이전트를 불러도 반응하지 않거나 "못 찾겠다"고 해요</summary>
+      <div class="faq-body">① 이름 철자가 파일 이름과 같은지 확인하세요 (예: <code>meeting-bot</code>) ② "내 에이전트 목록 보여줘"라고 물어 에이전트가 실제로 만들어졌는지 확인하세요 ③ 그래도 안 되면 <b>Claude Code를 완전히 종료하고(<code>/exit</code> 입력) 다시 <code>claude</code>를 실행</b>하세요 — 새로 만든 에이전트를 다시 읽어들입니다. 특히 정거장 0의 폴더 만들기를 건너뛴 경우 이 재시작이 필요합니다.</div>
+    </details>
+    <details>
+      <summary>자꾸 "허락할까요?" 하고 물어봐요</summary>
+      <div class="faq-body">정상입니다. Claude는 파일을 만들거나 고치기 전에 반드시 사용자 승인을 받습니다. 무슨 작업인지 한 줄 읽어보고 <b>Enter(Yes)</b>를 누르면 계속 진행됩니다. 이상한 작업 같으면 No를 눌러도 아무 일도 일어나지 않으니 안심하세요.</div>
     </details>
     <details>
       <summary>에이전트가 이상한 답을 해요</summary>
