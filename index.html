@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent 실습 가이드 — 모빌리티 연구소 워크샵</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f7f4ed;
+  --paper-deep:#efeae0;
+  --ink:#191c1f;
+  --ink-soft:#4b5157;
+  --line:#d9d2c4;
+  --accent:#e8490f;
+  --accent-soft:#fbe3d8;
+  --go:#0d7a5f;
+  --go-soft:#dcefe8;
+  --warn:#b7791f;
+  --warn-soft:#f7ecd7;
+  --code-bg:#22262a;
+  --code-ink:#e8e4da;
+  --radius:14px;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --sans:'IBM Plex Sans KR',sans-serif;
+  --disp:'Hahmlet',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{
+  font-family:var(--sans);color:var(--ink);background:var(--paper);
+  line-height:1.75;font-size:16px;
+  background-image:radial-gradient(var(--line) 1px, transparent 1px);
+  background-size:26px 26px;
+}
+::selection{background:var(--accent);color:#fff}
+
+/* ---------- header ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;background:rgba(247,244,237,.92);
+  backdrop-filter:blur(8px);border-bottom:2px solid var(--ink);
+}
+.topbar-inner{max-width:920px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.topbar .badge{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;background:var(--ink);color:var(--paper);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.topbar nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.topbar nav a{
+  font-size:13px;font-weight:600;color:var(--ink-soft);text-decoration:none;
+  padding:5px 11px;border-radius:99px;transition:all .15s;
+}
+.topbar nav a:hover{background:var(--accent-soft);color:var(--accent)}
+.progress-wrap{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+.progress-track{width:110px;height:8px;background:var(--paper-deep);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#ff8a3d);border-radius:99px;transition:width .4s cubic-bezier(.22,1,.36,1)}
+
+/* ---------- hero ---------- */
+.hero{max-width:920px;margin:0 auto;padding:72px 20px 48px;position:relative}
+.hero .route-tag{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.hero .route-tag::before{content:'';width:36px;height:2px;background:var(--accent)}
+.hero h1{
+  font-family:var(--disp);font-weight:900;font-size:clamp(34px,6vw,58px);
+  line-height:1.22;margin:18px 0 20px;letter-spacing:-.01em;
+}
+.hero h1 .stroke{color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+.hero p.lede{font-size:18px;color:var(--ink-soft);max-width:560px}
+.hero .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.hero .meta span{
+  font-family:var(--mono);font-size:12.5px;font-weight:500;
+  border:1.5px solid var(--ink);border-radius:99px;padding:6px 14px;background:var(--paper);
+  box-shadow:3px 3px 0 var(--ink);
+}
+.ticket{
+  margin-top:40px;border:2px solid var(--ink);border-radius:var(--radius);
+  background:#fff;box-shadow:6px 6px 0 var(--ink);overflow:hidden;
+}
+.ticket-head{background:var(--ink);color:var(--paper);padding:10px 18px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.1em;display:flex;justify-content:space-between}
+.ticket-body{padding:18px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0}
+.ticket-body .stop{padding:10px 14px;border-left:3px solid var(--line)}
+.ticket-body .stop:first-child{border-left:none}
+.ticket-body .stop b{display:block;font-size:14px}
+.ticket-body .stop small{font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+
+/* ---------- route layout ---------- */
+main{max-width:920px;margin:0 auto;padding:20px 20px 80px}
+.station{position:relative;padding:56px 0 8px 64px}
+.station::before{ /* route line */
+  content:'';position:absolute;left:21px;top:0;bottom:0;width:4px;
+  background:repeating-linear-gradient(to bottom,var(--ink) 0 10px,transparent 10px 18px);
+  opacity:.25;
+}
+.station:last-of-type::before{bottom:auto;height:120px}
+.station-dot{
+  position:absolute;left:0;top:58px;width:46px;height:46px;border-radius:50%;
+  background:var(--accent);color:#fff;border:3px solid var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:600;font-size:16px;
+  box-shadow:3px 3px 0 var(--ink);
+}
+.station.done .station-dot{background:var(--go)}
+.station h2{font-family:var(--disp);font-weight:700;font-size:clamp(24px,4vw,34px);line-height:1.3}
+.station .goal{
+  display:inline-block;margin:10px 0 4px;font-size:13.5px;font-weight:600;
+  background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:4px 12px;
+}
+.station .time-chip{font-family:var(--mono);font-size:12px;color:var(--ink-soft);margin-left:8px}
+
+/* ---------- cards & blocks ---------- */
+.card{
+  background:#fff;border:1.5px solid var(--ink);border-radius:var(--radius);
+  padding:22px 24px;margin:20px 0;box-shadow:4px 4px 0 rgba(25,28,31,.12);
+}
+.card h3{font-size:17px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h3 .num{
+  font-family:var(--mono);font-size:12px;background:var(--ink);color:var(--paper);
+  border-radius:6px;padding:2px 8px;
+}
+.success{
+  border-left:5px solid var(--go);background:var(--go-soft);
+  border-radius:0 10px 10px 0;padding:14px 18px;margin:16px 0;font-size:14.5px;
+}
+.success b{color:var(--go)}
+.tip{
+  border-left:5px solid var(--warn);background:var(--warn-soft);
+  border-radius:0 10px 10px 0;padding:14px 18px;margin:16px 0;font-size:14.5px;
+}
+.tip b{color:var(--warn)}
+
+/* ---------- code / prompt blocks ---------- */
+.codeblock{position:relative;margin:14px 0}
+.codeblock pre{
+  background:var(--code-bg);color:var(--code-ink);border-radius:12px;
+  padding:18px 20px;padding-right:88px;overflow-x:auto;
+  font-family:var(--mono);font-size:13.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word;
+  border:1.5px solid var(--ink);
+}
+.codeblock .label{
+  position:absolute;top:-9px;left:14px;font-family:var(--mono);font-size:10.5px;
+  font-weight:600;letter-spacing:.08em;background:var(--accent);color:#fff;
+  padding:2px 9px;border-radius:99px;border:1.5px solid var(--ink);
+}
+.codeblock .label.prompt-label{background:var(--go)}
+.copy-btn{
+  position:absolute;top:10px;right:10px;
+  font-family:var(--mono);font-size:11.5px;font-weight:600;cursor:pointer;
+  background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);
+  border-radius:8px;padding:6px 12px;transition:all .12s;
+}
+.copy-btn:hover{background:var(--accent);color:#fff;transform:translateY(-1px)}
+.copy-btn.copied{background:var(--go);color:#fff}
+
+/* ---------- tabs (OS / roles) ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+.tab-btn{
+  font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;
+  border:1.5px solid var(--ink);background:#fff;color:var(--ink);
+  border-radius:99px;padding:8px 18px;transition:all .15s;
+}
+.tab-btn:hover{transform:translateY(-1px)}
+.tab-btn.active{background:var(--ink);color:var(--paper);box-shadow:3px 3px 0 var(--accent)}
+.tab-panel{display:none;animation:fadein .3s ease}
+.tab-panel.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* role cards */
+.role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.role-card{
+  cursor:pointer;border:1.5px solid var(--ink);border-radius:12px;background:#fff;
+  padding:16px;transition:all .15s;text-align:left;font-family:var(--sans);
+}
+.role-card:hover{transform:translateY(-2px);box-shadow:4px 4px 0 rgba(25,28,31,.15)}
+.role-card.active{background:var(--ink);color:var(--paper);box-shadow:4px 4px 0 var(--accent)}
+.role-card .emoji{font-size:24px}
+.role-card b{display:block;font-size:15px;margin:6px 0 2px}
+.role-card small{font-size:12px;opacity:.75}
+
+/* checklist */
+.checklist{list-style:none;margin:10px 0}
+.checklist li{margin:8px 0}
+.checklist label{
+  display:flex;gap:12px;align-items:flex-start;cursor:pointer;
+  padding:10px 14px;border-radius:10px;border:1.5px dashed var(--line);
+  background:#fff;transition:all .15s;font-size:14.5px;
+}
+.checklist label:hover{border-color:var(--accent)}
+.checklist input{accent-color:var(--go);width:18px;height:18px;margin-top:4px;flex-shrink:0}
+.checklist input:checked+span{text-decoration:line-through;opacity:.5}
+
+/* faq */
+details{
+  border:1.5px solid var(--ink);border-radius:12px;background:#fff;
+  margin:10px 0;overflow:hidden;
+}
+details summary{
+  cursor:pointer;padding:14px 18px;font-weight:600;font-size:15px;
+  list-style:none;display:flex;align-items:center;gap:10px;
+}
+details summary::before{
+  content:'+';font-family:var(--mono);font-weight:600;color:var(--accent);
+  font-size:18px;transition:transform .2s;
+}
+details[open] summary::before{transform:rotate(45deg)}
+details .faq-body{padding:0 18px 16px;font-size:14.5px;color:var(--ink-soft)}
+details .faq-body code{font-family:var(--mono);font-size:12.5px;background:var(--paper-deep);padding:2px 7px;border-radius:6px;color:var(--ink)}
+
+/* misc */
+.kbd{font-family:var(--mono);font-size:12.5px;background:var(--paper-deep);border:1px solid var(--line);border-bottom-width:2.5px;border-radius:6px;padding:1px 8px}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:600;font-size:14px;margin:14px 0}
+.flow .node{border:1.5px solid var(--ink);background:#fff;border-radius:10px;padding:8px 14px;box-shadow:2px 2px 0 rgba(25,28,31,.15)}
+.flow .arrow{color:var(--accent);font-family:var(--mono);font-weight:600}
+footer{border-top:2px solid var(--ink);margin-top:40px;padding:28px 20px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+.deep-dive{margin-top:14px;border-top:1.5px dashed var(--line);padding-top:14px}
+.deep-dive .dd-tag{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--accent)}
+@media(max-width:640px){
+  .station{padding-left:52px}
+  .station-dot{width:38px;height:38px;top:60px}
+  .topbar nav{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="badge">MOBILITY LAB</span>
+    <nav>
+      <a href="#st0">0. 셋업</a>
+      <a href="#st1">1. 첫 에이전트</a>
+      <a href="#st2">2. 오케스트레이션</a>
+      <a href="#st3">3. 공유</a>
+      <a href="#faq">막혔을 때</a>
+    </nav>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <span id="progressText">0%</span>
+    </div>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="route-tag">Hands-on Route · 2026.07.09</div>
+  <h1>오늘, 당신의 첫<br><span class="stroke">AI 에이전트 팀</span>을<br>운행합니다</h1>
+  <p class="lede">코딩이 아닙니다. 한국어로 부탁하면 됩니다. 90분 뒤 여러분은 에이전트 3대를 지휘하는 매니저가 되어 있을 겁니다.</p>
+  <div class="meta">
+    <span>⏱ 실습 90분</span>
+    <span>💻 Windows / Mac</span>
+    <span>🧑‍🤝‍🧑 전 직군 환영</span>
+    <span>⌨️ 타이핑 대신 복사 버튼</span>
+  </div>
+  <div class="ticket">
+    <div class="ticket-head"><span>BOARDING PASS — AGENT LINE</span><span>NO.001</span></div>
+    <div class="ticket-body">
+      <div class="stop"><b>정거장 0</b><small>셋업 · 15분</small></div>
+      <div class="stop"><b>정거장 1</b><small>첫 에이전트 · 30분</small></div>
+      <div class="stop"><b>정거장 2</b><small>오케스트레이션 · 30분</small></div>
+      <div class="stop"><b>정거장 3</b><small>공유 · 15분</small></div>
+    </div>
+  </div>
+</section>
+
+<main>
+<!-- ============ STATION 0 ============ -->
+<section class="station" id="st0">
+  <div class="station-dot">0</div>
+  <h2>셋업 — 시동 걸기</h2>
+  <span class="goal">🎯 목표: Claude Code를 열고 첫 대화에 성공한다</span><span class="time-chip">~15분</span>
+
+  <div class="card">
+    <h3><span class="num">0-1</span> 내 OS를 선택하세요</h3>
+    <div class="tabs" data-tabgroup="os">
+      <button class="tab-btn" data-tab="mac">🍎 Mac</button>
+      <button class="tab-btn" data-tab="win">🪟 Windows</button>
+    </div>
+    <div data-tabpanel="os">
+      <div class="tab-panel" data-panel="mac">
+        <p><b>① 터미널 열기</b> — <span class="kbd">⌘ + Space</span> 를 누르고 <b>terminal</b> 입력 후 엔터</p>
+        <p style="margin-top:10px"><b>② 아래 명령어를 복사해서 터미널에 붙여넣고 엔터</b></p>
+        <div class="codeblock">
+          <span class="label">TERMINAL</span>
+          <button class="copy-btn">복사</button>
+          <pre>curl -fsSL https://claude.ai/install.sh | bash</pre>
+        </div>
+        <p><b>③ 설치가 끝나면 터미널을 완전히 껐다가 다시 열고,</b> 아래를 입력</p>
+        <div class="codeblock">
+          <span class="label">TERMINAL</span>
+          <button class="copy-btn">복사</button>
+          <pre>claude</pre>
+        </div>
+      </div>
+      <div class="tab-panel" data-panel="win">
+        <p><b>① PowerShell 열기</b> — <span class="kbd">윈도우 키</span> 를 누르고 <b>powershell</b> 입력 후 엔터</p>
+        <p style="margin-top:10px"><b>② 아래 명령어를 복사해서 붙여넣고 엔터</b> (붙여넣기: 마우스 우클릭)</p>
+        <div class="codeblock">
+          <span class="label">POWERSHELL</span>
+          <button class="copy-btn">복사</button>
+          <pre>irm https://claude.ai/install.ps1 | iex</pre>
+        </div>
+        <p><b>③ 설치가 끝나면 PowerShell을 완전히 껐다가 다시 열고,</b> 아래를 입력</p>
+        <div class="codeblock">
+          <span class="label">POWERSHELL</span>
+          <button class="copy-btn">복사</button>
+          <pre>claude</pre>
+        </div>
+        <div class="tip"><b>⚠ 빨간 글씨 에러가 나면?</b> 당황하지 말고 손을 들어주세요. 그 사이 옆자리 분과 화면을 같이 봐도 됩니다.</div>
+      </div>
+    </div>
+    <p style="margin-top:6px"><b>④ 처음 실행하면 로그인 안내가 나옵니다</b> — 화면의 주소로 브라우저 로그인 후 돌아오면 끝. 회사 계정이 없는 분은 <b>옆자리 페어와 한 화면으로</b> 진행하세요.</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">0-2</span> 첫 대화 — 시동 확인</h3>
+    <p>Claude Code 입력창에 아래를 붙여넣어 보세요.</p>
+    <div class="codeblock">
+      <span class="label prompt-label">PROMPT</span>
+      <button class="copy-btn">복사</button>
+      <pre>안녕! 지금부터 너와 함께 AI 에이전트를 만들어볼 거야. 넌 뭘 할 수 있는지 세 줄로 소개해줘.</pre>
+    </div>
+    <div class="success"><b>✅ 이러면 성공:</b> Claude가 자기소개를 답하면 정거장 0 통과입니다. 아래 체크박스를 누르세요.</div>
+    <ul class="checklist">
+      <li><label><input type="checkbox"><span>Claude Code 설치 완료 (또는 페어 합류)</span></label></li>
+      <li><label><input type="checkbox"><span>로그인 후 첫 대화 응답 받기 성공</span></label></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ STATION 1 ============ -->
+<section class="station" id="st1">
+  <div class="station-dot">1</div>
+  <h2>첫 에이전트 만들기</h2>
+  <span class="goal">🎯 목표: 나만의 에이전트를 만들고 @이름 으로 불러서 일을 시킨다</span><span class="time-chip">~30분</span>
+
+  <div class="card">
+    <h3><span class="num">1-1</span> 핵심 비밀 하나</h3>
+    <p><b>에이전트는 코드가 아니라, 마크다운 문서 한 장입니다.</b> "누구인지(이름) + 무슨 일을 하는지(설명) + 어떻게 일하는지(지침)"가 적힌 파일이 전부예요. 그리고 그 파일조차 우리가 직접 쓰지 않습니다 — <b>Claude에게 만들어달라고 부탁하면 됩니다.</b></p>
+    <div class="flow">
+      <span class="node">한국어로 부탁</span><span class="arrow">→</span>
+      <span class="node">.claude/agents/ 에 파일 생성</span><span class="arrow">→</span>
+      <span class="node">@이름 으로 호출</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">1-2</span> 내 직군을 선택하세요</h3>
+    <p>자기 업무와 가장 가까운 카드를 고르면, 그에 맞는 실습 프롬프트와 샘플 데이터가 나타납니다.</p>
+    <div class="role-grid" data-tabgroup="role">
+      <button class="role-card" data-tab="plan"><span class="emoji">📋</span><b>기획</b><small>회의록 정리봇</small></button>
+      <button class="role-card" data-tab="design"><span class="emoji">🎨</span><b>디자인</b><small>UX 카피 검토봇</small></button>
+      <button class="role-card" data-tab="dev"><span class="emoji">⚙️</span><b>개발</b><small>코드 리뷰봇</small></button>
+      <button class="role-card" data-tab="exec"><span class="emoji">📊</span><b>운영진</b><small>보고서 요약봇</small></button>
+    </div>
+
+    <div data-tabpanel="role">
+      <!-- 기획 -->
+      <div class="tab-panel" data-panel="plan">
+        <p><b>STEP A. 에이전트 생성을 부탁하기</b> — 아래를 복사해 Claude Code에 붙여넣으세요.</p>
+        <div class="codeblock">
+          <span class="label prompt-label">PROMPT · 에이전트 생성</span>
+          <button class="copy-btn">복사</button>
+          <pre>회의록 정리 전문 에이전트를 만들어줘. 이름은 meeting-bot으로 해줘.
+회의 녹취 텍스트를 주면 다음 세 부분으로 정리하는 역할이야:
+① 핵심 결정사항 ② 액션 아이템 (담당자와 기한 표기) ③ 미해결 이슈
+말투는 간결한 개조식으로, 추측은 하지 말고 텍스트에 있는 내용만 정리하도록 해줘.</pre>
+        </div>
+        <div class="success"><b>✅ 이러면 성공:</b> Claude가 <code style="font-family:var(--mono);font-size:12.5px">.claude/agents/meeting-bot.md</code> 파일을 만들었다고 답합니다.</div>
+        <p><b>STEP B. 에이전트 호출하기</b> — 아래를 통째로 복사해 붙여넣으세요. (@ 뒤 이름이 에이전트 호출 스위치입니다)</p>
+        <div class="codeblock">
+          <span class="label prompt-label">PROMPT · 호출 + 샘플 회의록</span>
+          <button class="copy-btn">복사</button>
+          <pre>@meeting-bot 아래 회의 내용을 정리해줘.
+
+[7/2 신규 서비스 킥오프 회의]
+박팀장: 오늘은 공유 모빌리티 신규 노선 건입니다. 지난번 수요 조사 결과부터 볼까요.
+이대리: 강남-판교 구간 수요가 예상보다 40% 높게 나왔습니다. 다만 출근 시간대에 집중돼 있어요.
+박팀장: 그럼 출근 전용 셔틀로 먼저 검증하는 게 좋겠네요. 파일럿은 8월 첫 주로 잡죠.
+김과장: 차량 수급은 제가 협력사 두 곳에 다음 주까지 견적 요청하겠습니다.
+이대리: 앱 예약 화면 기획안은 제가 금요일까지 초안 공유드릴게요.
+박팀장: 가격 정책은 아직 결론이 안 났으니 다음 회의 안건으로 넘깁시다.
+김과장: 아, 보험 적용 범위도 법무 검토가 필요합니다. 담당자는 아직 미정이고요.</pre>
+        </div>
+      </div>
+
+      <!-- 디자인 -->
+      <div class="tab-panel" data-panel="design">
+        <p><b>STEP A. 에이전트 생성을 부탁하기</b> — 아래를 복사해 Claude Code에 붙여넣으세요.</p>
+        <div class="codeblock">
+          <span class="label prompt-label">PROMPT · 에이전트 생성</span>
+          <button class="copy-btn">복사</button>
+          <pre>UX 문구 검토 전문 에이전트를 만들어줘. 이름은 ux-writer로 해줘.
+버튼, 에러 메시지, 안내 문구를 주면 다음 기준으로 검토하고 개선안을 제시하는 역할이야:
+① 사용자가 다음에 뭘 해야 할지 명확한가 ② 어렵거나 기술적인 단어가 없는가 ③ 불안감을 주지 않는가
+각 문구마다 [원문 → 개선안 → 이유] 형식으로 답하게 해줘. 존댓말 기반의 친절한 톤을 기준으로 삼아줘.</pre>
+        </div>
+        <div class="success"><b>✅ 이러면 성공:</b> Claude가 <code style="font-family:var(--mono);font-size:12.5px">.claude/agents/ux-writer.md</code> 파일을 만들었다고 답합니다.</div>
+        <p><b>STEP B. 에이전트 호출하기</b> — 아래를 통째로 복사해 붙여넣으세요.</p>
+        <div class="codeblock">
+          <span class="label prompt-label">PROMPT · 호출 + 샘플 문구</span>
+          <button class="copy-btn">복사</button>
+          <pre>@ux-writer 아래 모빌리티 앱 문구들을 검토해줘.
+
+1. (결제 실패 팝업) "오류 코드 402: 트랜잭션이 거절되었습니다."
+2. (차량 호출 버튼) "배차 요청 프로세스 개시"
+3. (위치 권한 안내) "위치 정보 미제공 시 서비스 이용이 불가할 수 있음"
+4. (예약 취소 확인) "정말 취소하시겠습니까? 취소 시 페널티가 부과될 수 있습니다."</pre>
+        </div>
+      </div>
+
+      <!-- 개발 -->
+      <div class="tab-panel" data-panel="dev">
+        <p><b>STEP A. 에이전트 생성을 부탁하기</b> — 아래를 복사해 Claude Code에 붙여넣으세요.</p>
+        <div class="codeblock">
+          <span class="label prompt-label">PROMPT · 에이전트 생성</span>
+          <button class="copy-btn">복사</button>
+          <pre>코드 리뷰 전문 에이전트를 만들어줘. 이름은 code-reviewer로 해줘.
+코드를 주면 ① 버그 가능성 ② 성능 이슈 ③ 가독성 개선점 순서로 리뷰하는 역할이야.
+심각도(높음/중간/낮음)를 붙이고, 지적마다 수정 예시 코드를 함께 제시하도록 해줘.
+칭찬할 부분이 있으면 그것도 한 줄 언급하게 해줘.</pre>
+        </div>
+        <div class="success"><b>✅ 이러면 성공:</b> Claude가 <code style="font-family:var(--mono);font-size:12.5px">.claude/agents/code-reviewer.md</code> 파일을 만들었다고 답합니다.</div>
+        <p><b>STEP B. 에이전트 호출하기</b> — 아래를 통째로 복사해 붙여넣으세요.</p>
+        <div class="codeblock">
+          <span class="label prompt-label">PROMPT · 호출 + 샘플 코드</span>
+          <button class="copy-btn">복사</button>
+          <pre>@code-reviewer 아래 예약 요금 계산 함수를 리뷰해줘.
+
+function calcFare(distanceKm, minutes, isPeak) {
+  var base = 3000;
+  var fare = base + distanceKm * 800 + minutes * 100;
+  if (isPeak == "true") fare = fare * 1.5;
+  if (distanceKm > 10) fare = fare - fare * 0.1;
+  return "요금: " + fare + "원";
+}</pre>
+        </div>
+      </div>
+
+      <!-- 운영진 -->
+      <div class="tab-panel" data-panel="exec">
+        <p><b>STEP A. 에이전트 생성을 부탁하기</b> — 아래를 복사해 Claude Code에 붙여넣으세요.</p>
+        <div class="codeblock">
+          <span class="label prompt-label">PROMPT · 에이전트 생성</span>
+          <button class="copy-btn">복사</button>
+          <pre>경영진용 보고서 요약 에이전트를 만들어줘. 이름은 exec-brief로 해줘.
+긴 보고서나 문서를 주면 다음 형식으로 요약하는 역할이야:
+① 3줄 핵심 요약 ② 의사결정이 필요한 사항 ③ 리스크 1가지
+숫자는 반드시 원문 그대로 인용하고, 원문에 없는 내용은 추가하지 않도록 해줘.</pre>
+        </div>
+        <div class="success"><b>✅ 이러면 성공:</b> Claude가 <code style="font-family:var(--mono);font-size:12.5px">.claude/agents/exec-brief.md</code> 파일을 만들었다고 답합니다.</div>
+        <p><b>STEP B. 에이전트 호출하기</b> — 아래를 통째로 복사해 붙여넣으세요.</p>
+        <div class="codeblock">
+          <span class="label prompt-label">PROMPT · 호출 + 샘플 보고</span>
+          <button class="copy-btn">복사</button>
+          <pre>@exec-brief 아래 월간 운영 보고를 요약해줘.
+
+[6월 공유 모빌리티 운영 보고]
+6월 총 이용 건수는 42,300건으로 전월 대비 12% 증가했다. 신규 가입자는 5,100명이며
+이 중 60%가 앱 추천 이벤트를 통해 유입되었다. 다만 차량 가동률은 61%로 목표(70%)에
+미달했는데, 주간 시간대 수요 공백이 주원인으로 분석된다. 정비 지연으로 인한 운행 불가
+차량이 평균 8대 발생했으며, 협력 정비소 추가 계약 여부를 7월 중 결정해야 한다.
+고객 불만은 총 214건으로 전월 대비 9% 감소했으나, 결제 오류 관련 불만은 오히려
+15% 증가해 결제 모듈 교체 검토가 필요한 상황이다. 교체 시 예상 비용은 약 4천만 원이다.</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">1-3</span> 만든 에이전트 구경하기 + 성격 바꾸기</h3>
+    <p>방금 만든 에이전트의 실체를 확인해 봅시다. 아래를 붙여넣으세요.</p>
+    <div class="codeblock">
+      <span class="label prompt-label">PROMPT</span>
+      <button class="copy-btn">복사</button>
+      <pre>방금 만든 에이전트 파일의 내용을 보여줘. 각 부분이 무슨 역할인지 한 줄씩 설명도 해줘.</pre>
+    </div>
+    <p style="margin-top:10px">이름·설명·지침이 적힌 <b>마크다운 문서 한 장</b>이 보일 겁니다. 이게 에이전트의 전부입니다.</p>
+    <div class="deep-dive">
+      <span class="dd-tag">⚡ 빨리 끝난 분들을 위한 심화</span>
+      <p style="font-size:14.5px;margin-top:6px">"에이전트 말투를 더 직설적으로 바꿔줘", "결과 마지막에 이모지 요약 한 줄을 추가하게 해줘" 처럼 <b>성격 개조를 부탁</b>해 보세요. 수정 후 다시 @이름 으로 불러서 달라진 점을 확인해 보세요. <span class="kbd">/agents</span> 를 입력하면 내 에이전트 목록도 볼 수 있습니다.</p>
+    </div>
+    <ul class="checklist">
+      <li><label><input type="checkbox"><span>에이전트 생성 성공 (파일이 만들어짐)</span></label></li>
+      <li><label><input type="checkbox"><span>@이름 으로 호출해서 결과 받기 성공</span></label></li>
+    </ul>
+  </div>
+</section>
+<!-- ============ STATION 2 ============ -->
+<section class="station" id="st2">
+  <div class="station-dot">2</div>
+  <h2>오케스트레이션 — 팀 운행</h2>
+  <span class="goal">🎯 목표: 에이전트 3대를 지시 한 줄로 협업시킨다</span><span class="time-chip">~30분</span>
+
+  <div class="card">
+    <h3><span class="num">2-1</span> 시나리오: 1페이지 기획서 제작 팀</h3>
+    <p>지금부터 여러분은 개별 에이전트가 아니라 <b>팀을 지휘</b>합니다. 신규 모빌리티 서비스 아이디어 하나를 던지면, 세 에이전트가 릴레이로 기획서를 완성합니다.</p>
+    <div class="flow">
+      <span class="node">🔍 researcher<br><small style="font-weight:400">시장·경쟁 정리</small></span>
+      <span class="arrow">→</span>
+      <span class="node">✍️ writer<br><small style="font-weight:400">1페이지 기획서 작성</small></span>
+      <span class="arrow">→</span>
+      <span class="node">🧐 reviewer<br><small style="font-weight:400">임원 시점 지적</small></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">2-2</span> 팀원 채용 — 에이전트 3대 생성</h3>
+    <p>아래 프롬프트 <b>하나</b>로 세 에이전트를 한 번에 채용합니다. 복사해서 붙여넣으세요.</p>
+    <div class="codeblock">
+      <span class="label prompt-label">PROMPT · 팀 생성</span>
+      <button class="copy-btn">복사</button>
+      <pre>기획서 제작 팀으로 쓸 에이전트 3개를 만들어줘.
+
+1. 이름 researcher: 서비스 아이디어를 주면 ①타겟 고객 ②유사 서비스 2~3개와 차이점
+   ③예상되는 가장 큰 진입장벽 을 개조식으로 정리하는 리서치 전문가.
+2. 이름 writer: 리서치 결과를 받아서 [서비스명 / 한 줄 소개 / 문제 / 해결책 / 타겟 /
+   수익 모델 / 첫 실험 계획] 구조의 1페이지 기획서를 쓰는 기획서 작성 전문가.
+3. 이름 reviewer: 기획서를 읽고 임원 시점에서 ①가장 약한 논리 ②빠진 숫자나 근거
+   ③그래도 투자할 만한 이유 를 날카롭지만 건설적으로 지적하는 검토 전문가.</pre>
+    </div>
+    <div class="success"><b>✅ 이러면 성공:</b> <code style="font-family:var(--mono);font-size:12.5px">.claude/agents/</code> 아래에 파일 3개가 생겼다고 답합니다. <span class="kbd">/agents</span> 로 확인해 보세요.</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">2-3</span> 운행 개시 — 지시는 한 줄</h3>
+    <p>이제 아이디어를 넣고 팀을 출발시킵니다. <b>괄호 안 아이디어는 자유롭게 바꿔도 됩니다.</b></p>
+    <div class="codeblock">
+      <span class="label prompt-label">PROMPT · 오케스트레이션</span>
+      <button class="copy-btn">복사</button>
+      <pre>"퇴근길에 병원·마트를 경유하는 맞춤 셔틀 서비스" 아이디어로 기획서를 만들어줘.
+진행 순서: ① researcher에게 리서치를 시키고 → ② 그 결과를 writer에게 넘겨
+1페이지 기획서를 쓰게 하고 → ③ 완성본을 reviewer에게 검토시켜줘.
+마지막에 리뷰 지적사항 요약과 함께 최종 기획서를 보여줘.</pre>
+    </div>
+    <p style="margin-top:10px">에이전트들이 차례로 일하는 과정이 화면에 흘러갑니다. <b>여러분은 방금 지시 한 줄로 세 명의 전문가를 지휘했습니다.</b> 이게 오케스트레이션입니다.</p>
+    <div class="tip"><b>💡 관전 포인트:</b> 각 에이전트가 앞 사람의 결과물을 이어받는 장면을 보세요. 사람 팀의 업무 릴레이와 똑같습니다.</div>
+    <div class="deep-dive">
+      <span class="dd-tag">⚡ 빨리 끝난 분들을 위한 심화</span>
+      <p style="font-size:14.5px;margin-top:6px">① "reviewer의 지적을 writer에게 반영시켜서 개정판을 만들어줘" — 피드백 루프 돌리기 ② 네 번째 에이전트(예: 네이밍 전문가)를 채용해 팀에 끼워 넣기 ③ 정거장 1에서 만든 내 직군 에이전트를 이 팀에 합류시키기</p>
+    </div>
+    <ul class="checklist">
+      <li><label><input type="checkbox"><span>에이전트 3대 생성 완료</span></label></li>
+      <li><label><input type="checkbox"><span>오케스트레이션 실행 — 최종 기획서 받기 성공</span></label></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ STATION 3 ============ -->
+<section class="station" id="st3">
+  <div class="station-dot">3</div>
+  <h2>종착역 — 공유 & 다음 여정</h2>
+  <span class="goal">🎯 목표: 오늘 만든 것을 자랑하고, 내 업무에 가져갈 것 하나를 정한다</span><span class="time-chip">~15분</span>
+
+  <div class="card">
+    <h3><span class="num">3-1</span> 결과 공유</h3>
+    <p>진행자가 몇 분을 지목해 화면을 공유합니다. 자기 에이전트의 <b>가장 마음에 든 답변 하나</b>를 보여주세요. 잘된 것도, 이상하게 나온 것도 모두 좋은 공유거리입니다.</p>
+  </div>
+  <div class="card">
+    <h3><span class="num">3-2</span> 오늘 배운 것, 딱 세 가지</h3>
+    <p><b>① 에이전트 = 지침이 적힌 문서 한 장.</b> 코딩이 아니라 업무 지시서 쓰기에 가깝습니다.<br>
+    <b>② 만드는 법 = Claude에게 부탁하기.</b> 한국어로 역할을 설명하면 끝.<br>
+    <b>③ 에이전트가 여러 개면 팀이 됩니다.</b> 지시 한 줄로 릴레이 협업을 시킬 수 있습니다.</p>
+  </div>
+  <div class="card">
+    <h3><span class="num">3-3</span> 내일부터 할 일</h3>
+    <p>이 페이지는 복습용으로 계속 열 수 있습니다. 마지막으로 자신에게 질문 하나 — <b>"내 업무에서 매주 반복되는 일 중, 에이전트에게 맡길 첫 번째 일은 무엇인가?"</b> 그 답이 여러분의 두 번째 에이전트입니다.</p>
+    <ul class="checklist">
+      <li><label><input type="checkbox"><span>공유 세션 참여 (듣기만 해도 OK)</span></label></li>
+      <li><label><input type="checkbox"><span>내 업무에 쓸 에이전트 아이디어 1개 정하기</span></label></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="station" id="faq">
+  <div class="station-dot">?</div>
+  <h2>막혔을 때 — 비상 정차</h2>
+  <span class="goal">🛠 손 들기 전에 여기 먼저 확인해 보세요</span>
+
+  <div style="margin-top:20px">
+    <details>
+      <summary>설치 명령어를 넣었는데 에러가 나요</summary>
+      <div class="faq-body">터미널/PowerShell을 <b>완전히 껐다가 다시 열고</b> 한 번 더 시도해 보세요. Windows에서 권한 에러가 나면 PowerShell을 <b>관리자 권한으로 실행</b>(시작 메뉴에서 우클릭)한 뒤 다시 붙여넣으세요. 그래도 안 되면 손 들기 — 강사 우선 지원 대상입니다.</div>
+    </details>
+    <details>
+      <summary><code>claude</code>를 입력해도 "명령을 찾을 수 없다"고 나와요</summary>
+      <div class="faq-body">설치 직후엔 터미널이 새 프로그램을 인식하지 못할 수 있습니다. <b>터미널 창을 완전히 닫고 새로 연 뒤</b> 다시 <code>claude</code>를 입력하세요. 대부분 이걸로 해결됩니다.</div>
+    </details>
+    <details>
+      <summary>로그인이 안 되거나 회사 계정이 없어요</summary>
+      <div class="faq-body">계정이 없는 분은 오늘은 <b>옆자리 페어와 한 화면으로</b> 진행하는 게 가장 빠릅니다. 번갈아 프롬프트를 입력해 보세요. 계정 발급은 워크샵 후 안내됩니다.</div>
+    </details>
+    <details>
+      <summary>@이름 을 입력해도 에이전트가 반응하지 않아요</summary>
+      <div class="faq-body">① <code>/agents</code> 를 입력해 에이전트가 목록에 있는지 확인 ② 이름 철자가 정확한지 확인 (예: <code>@meeting-bot</code>) ③ 그래도 안 되면 그냥 이렇게 부탁하세요 — <b>"meeting-bot 에이전트한테 이 회의록 정리시켜줘"</b>. 자연어로 시켜도 동작합니다.</div>
+    </details>
+    <details>
+      <summary>에이전트가 이상한 답을 해요</summary>
+      <div class="faq-body">정상입니다! 에이전트는 지침대로 일하므로, 지침을 고치면 됩니다. <b>"○○ 에이전트가 ~하게 답하도록 지침을 수정해줘"</b> 라고 부탁하세요. 이 수정 과정이 사실 실무에서 가장 중요한 스킬입니다.</div>
+    </details>
+    <details>
+      <summary>"사용량 한도" 안내가 떴어요</summary>
+      <div class="faq-body">잠시 쉬어가라는 신호입니다. 옆자리 페어 계정으로 이어서 진행하거나, 그 시간에 에이전트 지침 파일을 구경하며 아이디어를 정리해 보세요.</div>
+    </details>
+    <details>
+      <summary>터미널(검은 화면)이 무서워요</summary>
+      <div class="faq-body">오늘 터미널에서 직접 타이핑하는 건 <code>claude</code> 다섯 글자뿐입니다. 나머지는 전부 이 페이지의 <b>복사 버튼 → 붙여넣기 → 엔터</b>로 끝납니다. 검은 화면은 그냥 채팅창이라고 생각하세요.</div>
+    </details>
+    <details>
+      <summary>다 했는데 시간이 남아요</summary>
+      <div class="faq-body">각 정거장의 <b>⚡ 심화</b> 과제를 해보세요. 그것도 끝났다면: 내 실제 업무 문서(회의록·보고서)를 넣어보거나, 옆자리 분의 첫 에이전트 만들기를 도와주세요. 가르치는 게 최고의 복습입니다.</div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  MABA INDUSTRY · MOBILITY LAB WORKSHOP 2026 — 이 페이지는 워크샵 후에도 복습용으로 사용하세요
+</footer>
+
+<script>
+/* ===== copy buttons ===== */
+function bindCopy(){
+  document.querySelectorAll('.copy-btn').forEach(btn=>{
+    btn.addEventListener('click',async()=>{
+      const pre=btn.parentElement.querySelector('pre');
+      const text=pre.innerText;
+      try{await navigator.clipboard.writeText(text)}
+      catch(e){
+        const ta=document.createElement('textarea');ta.value=text;
+        document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+      }
+      btn.textContent='✓ 복사됨';btn.classList.add('copied');
+      setTimeout(()=>{btn.textContent='복사';btn.classList.remove('copied')},1600);
+    });
+  });
+}
+/* ===== tabs ===== */
+function bindTabs(){
+  document.querySelectorAll('[data-tabgroup]').forEach(group=>{
+    const key='tab_'+group.dataset.tabgroup;
+    const btns=group.querySelectorAll('.tab-btn,.role-card');
+    const activate=(id)=>{
+      btns.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+      document.querySelectorAll('[data-tabpanel="'+group.dataset.tabgroup+'"] .tab-panel')
+        .forEach(p=>p.classList.toggle('active',p.dataset.panel===id));
+      try{localStorage.setItem(key,id)}catch(e){}
+    };
+    btns.forEach(b=>b.addEventListener('click',()=>activate(b.dataset.tab)));
+    let saved=null;try{saved=localStorage.getItem(key)}catch(e){}
+    activate(saved||btns[0].dataset.tab);
+  });
+}
+/* ===== progress checklist ===== */
+function bindProgress(){
+  const boxes=document.querySelectorAll('.checklist input[type=checkbox]');
+  const update=()=>{
+    const done=[...boxes].filter(b=>b.checked).length;
+    const pct=boxes.length?Math.round(done/boxes.length*100):0;
+    document.getElementById('progressFill').style.width=pct+'%';
+    document.getElementById('progressText').textContent=pct+'%';
+    document.querySelectorAll('.station').forEach(st=>{
+      const own=st.querySelectorAll('.checklist input');
+      if(own.length&&[...own].every(b=>b.checked))st.classList.add('done');
+      else st.classList.remove('done');
+    });
+  };
+  boxes.forEach((b,i)=>{
+    let saved=null;try{saved=localStorage.getItem('chk_'+i)}catch(e){}
+    if(saved==='1')b.checked=true;
+    b.addEventListener('change',()=>{
+      try{localStorage.setItem('chk_'+i,b.checked?'1':'0')}catch(e){}
+      update();
+    });
+  });
+  update();
+}
+document.addEventListener('DOMContentLoaded',()=>{bindCopy();bindTabs();bindProgress()});
+</script>
+</body>
+</html>
